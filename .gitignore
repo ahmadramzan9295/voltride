@@ -1,0 +1,45 @@
+# Environments & Dependencies
+.venv/
+node_modules/
+.next/
+dist/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Databases & Local Logs
+*.log
+postgres_data/
+redis_data/
+.env
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.db
+*.sqlite*
+*.log
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+.next/
+*.tsbuildinfo
+.dart_tool/
+.flutter-plugins*
+.gradle/
+local.properties
+build/
+*.jks
+*.keystore
+*.zip

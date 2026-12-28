@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: voltride_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-voltride}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voltride_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-voltride_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voltride} -d ${POSTGRES_DB:-voltride_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: voltride_redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: voltride_backend
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-voltride}:${POSTGRES_PASSWORD:-voltride_secret}@db:5432/${POSTGRES_DB:-voltride_db}
+      - REDIS_URL=redis://redis:6379/0
+      - APP_ENV=development
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-local-demo-only-change-before-deploy}
+      - DEFAULT_CITY=Lahore
+      - DEFAULT_CURRENCY=PKR
+      - DEFAULT_TIMEZONE=Asia/Karachi
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
